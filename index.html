@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>4Quadrants</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600&family=Noto+Serif+TC:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:        #F8F7F4;
+      --surface:   #FFFFFF;
+      --border:    #ECEAE4;
+      --text-main: #3A3A3A;
+      --text-muted:#ABABAB;
+      --text-soft: #7A7A7A;
+      --radius:    0px;
+      --shadow:    0 1px 4px rgba(0,0,0,0.05), 0 3px 12px rgba(0,0,0,0.04);
+
+      /* Q1 — 淡玫瑰磚紅 */
+      --q1-accent: #A85450;
+      --q1-light:  #FBF5F4;
+      --q1-mid:    #D4AFAD;
+      --q1-dark:   #7A3D3A;
+      --q1-chip:   #F0DEDD;
+
+      /* Q2 — 淡苔綠 */
+      --q2-accent: #4A8A70;
+      --q2-light:  #F3F9F6;
+      --q2-mid:    #9ECAB5;
+      --q2-dark:   #2E6050;
+      --q2-chip:   #D5EDE4;
+
+      /* Q3 — 淡暖沙棕 */
+      --q3-accent: #9A7A3A;
+      --q3-light:  #FBF9F0;
+      --q3-mid:    #C8B07A;
+      --q3-dark:   #6B5520;
+      --q3-chip:   #EDE3C0;
+
+      /* Q4 — 淡霧藍 */
+      --q4-accent: #4A7A9E;
+      --q4-light:  #F2F7FB;
+      --q4-mid:    #9ABDD4;
+      --q4-dark:   #2E5570;
+      --q4-chip:   #D0E5F2;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 56px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 20px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 1px 6px rgba(0,0,0,0.05);
+    }
+    .header-inner { max-width: 860px; margin: 0 auto; }
+
+    .header-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .header-date {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    .app-title {
+      font-family: 'Noto Serif TC', serif;
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    .quote-block {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      border-left: 2px solid var(--border);
+      padding: 5px 12px;
+    }
+    .quote-text {
+      font-family: 'Noto Serif TC', serif;
+      font-size: 0.76rem;
+      color: var(--text-soft);
+      font-style: italic;
+      line-height: 1.6;
+      white-space: nowrap;           /* 不換行 */
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .quote-emphasis {
+      font-family: 'Noto Sans TC', sans-serif;
+      font-size: 0.68rem;
+      font-style: normal;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--q2-dark);
+      background: var(--q2-light);
+      border: 1px solid var(--q2-chip);
+      border-radius: 0;
+      padding: 1px 7px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* ── Grid ── */
+    main {
+      padding: 14px 12px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    /* ── 象限卡片 ── */
+    .quadrant-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      border-top: 3px solid var(--q-accent);
+    }
+
+    /* 標題列：+ 按鈕整合在右上角 */
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 12px 11px 14px;
+      background: var(--q-light);
+      border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+
+    .card-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 0;
+      background: var(--q-chip);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .card-titles { flex: 1; min-width: 0; }
+
+    .card-label {
+      font-size: 0.58rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--q-accent);
+      opacity: 0.8;
+      margin-bottom: 1px;
+    }
+
+    .card-name {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--q-dark);
+      line-height: 1.2;
+    }
+
+    .card-tag {
+      font-size: 0.58rem;
+      color: var(--q-dark);
+      background: var(--q-chip);
+      border-radius: 2px;
+      padding: 2px 8px;
+      white-space: nowrap;
+      font-weight: 500;
+      opacity: 0.85;
+    }
+
+    /* ＋ 浮動新增按鈕 */
+    .btn-add-float {
+      width: 28px;
+      height: 28px;
+      border-radius: 0;
+      background: var(--q-chip);
+      border: 1px solid var(--q-mid);
+      color: var(--q-dark);
+      font-size: 1.1rem;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s, transform 0.1s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-add-float:active {
+      background: var(--q-mid);
+      transform: scale(0.93);
+    }
+
+    /* 行內編輯列（直接插入清單頂部） */
+    .task-item-editing {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 14px;
+      border-bottom: 1px solid rgba(0,0,0,0.04);
+      background: var(--q-light);
+      animation: fadeIn 0.15s ease;
+    }
+    .task-item-editing .cb-placeholder {
+      width: 17px; height: 17px; flex-shrink: 0;
+      border: 1.5px solid var(--q-mid); background: #fff;
+    }
+    .task-item-editing input[type="text"] {
+      flex: 1;
+      border: none;
+      border-bottom: 1.5px solid var(--q-mid);
+      background: transparent;
+      font-family: 'Noto Sans TC', sans-serif;
+      font-size: 0.86rem;
+      color: var(--text-main);
+      outline: none;
+      padding: 2px 2px 4px;
+    }
+    .task-item-editing input[type="text"]::placeholder { color: var(--text-muted); }
+
+    /* callout */
+    .card-callout {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      margin: 10px 14px 0;
+      background: var(--q-light);
+      border: 1px solid var(--q-chip);
+      border-radius: 0;
+      padding: 7px 10px;
+    }
+    .callout-icon { font-size: 0.8rem; flex-shrink: 0; margin-top: 1px; }
+    .callout-text { font-size: 0.72rem; line-height: 1.65; color: var(--q-dark); }
+    .callout-think { font-weight: 600; display: block; margin-bottom: 1px; }
+    .callout-example { color: var(--text-soft); font-size: 0.69rem; }
+
+    /* 任務清單 */
+    .task-list { list-style: none; padding: 6px 0 6px; min-height: 8px; }
+
+    .empty-hint {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 12px 0 8px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 8px 14px;
+      animation: fadeIn 0.18s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-3px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .task-item:not(:last-child) { border-bottom: 1px solid rgba(0,0,0,0.04); }
+
+    .task-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 17px;
+      height: 17px;
+      border-radius: 0;
+      border: 1.5px solid var(--q-mid);
+      background: #fff;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-top: 2px;
+      position: relative;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .task-checkbox:checked { background: var(--q-accent); border-color: var(--q-accent); }
+    .task-checkbox:checked::after {
+      content: '';
+      position: absolute;
+      top: 1px; left: 4px;
+      width: 5px; height: 8px;
+      border: 2px solid #fff;
+      border-top: none; border-left: none;
+      transform: rotate(45deg);
+    }
+
+    .task-text {
+      flex: 1;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      color: var(--text-main);
+      word-break: break-all;
+      padding-top: 1px;
+    }
+    .task-item.done .task-text { color: var(--text-muted); text-decoration: line-through; }
+
+    .btn-delete {
+      background: none;
+      border: none;
+      color: #D8D3CC;
+      font-size: 0.9rem;
+      cursor: pointer;
+      padding: 0 2px;
+      line-height: 1;
+      flex-shrink: 0;
+      transition: color 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-delete:active { color: var(--q1-accent); }
+
+    /* ── 已完成折疊區塊 ── */
+    .done-section {
+      max-width: 860px;
+      margin: 12px auto 0;
+      padding: 0 12px;
+    }
+    .done-details {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .done-summary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-main);
+      list-style: none;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    .done-summary::-webkit-details-marker { display: none; }
+    .done-summary::after {
+      content: '›';
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      transition: transform 0.2s;
+      flex-shrink: 0;
+    }
+    details[open] .done-summary::after { transform: rotate(90deg); }
+
+    .done-badge {
+      background: var(--text-main);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 600;
+      border-radius: 2px;
+      padding: 1px 8px;
+      min-width: 22px;
+      text-align: center;
+    }
+    .btn-clear-done {
+      margin-left: auto;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 2px 8px;
+      cursor: pointer;
+      font-family: 'Noto Sans TC', sans-serif;
+      white-space: nowrap;
+      -webkit-tap-highlight-color: transparent;
+      transition: color 0.15s, border-color 0.15s;
+      flex-shrink: 0;
+    }
+    .btn-clear-done:active { color: #A85450; border-color: #A85450; }
+
+    /* 確認提示浮層 */
+    .clear-confirm-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.3);
+      z-index: 999;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .clear-confirm-box {
+      background: #fff;
+      padding: 24px 20px 18px;
+      width: min(300px, 88vw);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+      text-align: center;
+    }
+    .clear-confirm-box p {
+      font-size: 0.9rem; color: var(--text-main); margin-bottom: 18px; line-height: 1.6;
+    }
+    .clear-confirm-actions { display: flex; gap: 10px; justify-content: center; }
+    .clear-confirm-actions button {
+      flex: 1; padding: 9px 0;
+      font-family: 'Noto Sans TC', sans-serif;
+      font-size: 0.85rem; font-weight: 600;
+      border: 1px solid var(--border); cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .clear-confirm-actions .btn-ok  { background: #A85450; color: #fff; border-color: #A85450; }
+    .clear-confirm-actions .btn-cancel { background: #fff; color: var(--text-soft); }
+    .done-list-wrapper { border-top: 1px solid var(--border); padding: 4px 0 6px; }
+    .done-list { list-style: none; }
+    .done-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 16px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-decoration: line-through;
+      border-bottom: 1px solid rgba(0,0,0,0.03);
+    }
+    .done-item:last-child { border-bottom: none; }
+    .done-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+    .done-empty { font-size: 0.75rem; color: var(--text-muted); text-align: center; padding: 14px; }
+
+    /* ── 全域底部小提示 ── */
+    .global-tip {
+      max-width: 860px;
+      margin: 10px auto 0;
+      padding: 0 12px;
+    }
+    .global-tip p {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.6;
+      letter-spacing: 0.01em;
+    }
+
+    /* ── RWD ── */
+    @media (min-width: 640px) {
+      main { display: grid; grid-template-columns: 1fr 1fr; padding: 16px 16px 0; }
+      .done-section { padding: 0 16px; margin-top: 16px; }
+      .global-tip { padding: 0 16px; }
+    }
+  </style>
+
+  <!-- PWA -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#F8F7F4" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="4Quadrants" />
+  <!-- iOS 主畫面圖示（SVG emoji fallback） -->
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="app-title">📅 四象限時間管理法</div>
+        <div class="header-date" id="header-date"></div>
+      </div>
+      <div class="quote-block">
+        <span class="quote-text">「不要就日程表訂定優先順序，而是就事件本身的重要性來安排行事曆。」</span>
+        <span class="quote-emphasis">✦ 要事第一</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-grid"></main>
+
+  <div class="done-section">
+    <details class="done-details" id="done-details">
+      <summary class="done-summary">
+        ✅ 已完成
+        <span class="done-badge" id="done-count">0</span>
+        <button class="btn-clear-done" id="btn-clear-done" onclick="clearDone(event)">清除全部</button>
+      </summary>
+      <div class="done-list-wrapper">
+        <ul class="done-list" id="done-list"></ul>
+      </div>
+    </details>
+  </div>
+
+  <!-- 全域底部小提示 -->
+  <div class="global-tip">
+    <p>💡 對於第三、四象限的事，要學會說「不」，得體地拒絕，以保護自己的時間與精力。</p>
+  </div>
+
+  <script>
+    const QUADRANTS = [
+      {
+        id: 'q1', icon: '🔥', label: '第一象限', name: '緊急 ＆ 重要', tag: '緊急 ＆ 重要',
+        placeholder: '輸入任務後按 Enter…',
+        reflect: '真的有那麼多重要又緊急的事？',
+        example: '有期限壓力的事情、危機、突發事件',
+        accent: '#A85450', light: '#FBF5F4', mid: '#D4AFAD', dark: '#7A3D3A', chip: '#F0DEDD',
+      },
+      {
+        id: 'q2', icon: '🌱', label: '第二象限', name: '要事，重點投資', tag: '不緊急 ＆ 重要',
+        placeholder: '輸入任務後按 Enter…',
+        reflect: '如何避免更多事進入第一象限？',
+        example: '規劃長程目標、建立人際關係、主動出擊',
+        accent: '#4A8A70', light: '#F3F9F6', mid: '#9ECAB5', dark: '#2E6050', chip: '#D5EDE4',
+      },
+      {
+        id: 'q3', icon: '⚡', label: '第三象限', name: '緊急 ＆ 不重要', tag: '緊急 ＆ 不重要',
+        placeholder: '輸入任務後按 Enter…',
+        reflect: '學著說不，控管時間別讓它排擠了真正重要的事。',
+        example: '接聽不重要的電話、某些會議、臨時拜訪的人',
+        accent: '#9A7A3A', light: '#FBF9F0', mid: '#C8B07A', dark: '#6B5520', chip: '#EDE3C0',
+      },
+      {
+        id: 'q4', icon: '💤', label: '第四象限', name: '不緊急 ＆ 不重要', tag: '不緊急 ＆ 不重要',
+        placeholder: '輸入任務後按 Enter…',
+        reflect: '如何盡量減少第四象限的工作？',
+        example: '繁瑣工作、浪費時間的事、有趣的活動、滑 IG',
+        accent: '#4A7A9E', light: '#F2F7FB', mid: '#9ABDD4', dark: '#2E5570', chip: '#D0E5F2',
+      },
+    ];
+
+    function loadTasks(qid) {
+      try { return JSON.parse(localStorage.getItem('tasks_' + qid)) || []; } catch { return []; }
+    }
+    function saveTasks(qid, tasks) { localStorage.setItem('tasks_' + qid, JSON.stringify(tasks)); }
+    function genId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+    function renderTaskList(q) {
+      const tasks = loadTasks(q.id).filter(t => !t.done);
+      const listEl = document.getElementById('list-' + q.id);
+      listEl.innerHTML = '';
+      if (tasks.length === 0) { return; }
+      tasks.forEach(task => {
+        const li = document.createElement('li');
+        li.className = 'task-item' + (task.done ? ' done' : '');
+
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.className = 'task-checkbox';
+        cb.checked = task.done;
+        cb.style.setProperty('--q-accent', q.accent);
+        cb.style.setProperty('--q-mid', q.mid);
+        cb.addEventListener('change', () => toggleDone(q.id, task.id, cb.checked, cb));
+
+        const span = document.createElement('span');
+        span.className = 'task-text';
+        span.textContent = task.text;
+
+        const btn = document.createElement('button');
+        btn.className = 'btn-delete';
+        btn.textContent = '✕';
+        btn.addEventListener('click', () => deleteTask(q.id, task.id));
+
+        li.appendChild(cb); li.appendChild(span); li.appendChild(btn);
+        listEl.appendChild(li);
+      });
+    }
+
+    function renderDoneList() {
+      const doneListEl = document.getElementById('done-list');
+      const doneCountEl = document.getElementById('done-count');
+      doneListEl.innerHTML = '';
+      let total = 0;
+      QUADRANTS.forEach(q => {
+        loadTasks(q.id).filter(t => t.done).forEach(task => {
+          total++;
+          const li = document.createElement('li');
+          li.className = 'done-item';
+          const dot = document.createElement('span');
+          dot.className = 'done-dot';
+          dot.style.background = q.accent;
+          const txt = document.createElement('span');
+          txt.textContent = task.text;
+          li.appendChild(dot); li.appendChild(txt);
+          doneListEl.appendChild(li);
+        });
+      });
+      doneCountEl.textContent = total;
+      if (total === 0) doneListEl.innerHTML = '<li class="done-empty">尚無已完成的任務 🎯</li>';
+    }
+
+    function addTask(qid, text) {
+      if (!text.trim()) return;
+      const tasks = loadTasks(qid);
+      tasks.push({ id: genId(), text: text.trim(), done: false });
+      saveTasks(qid, tasks);
+      const q = QUADRANTS.find(q => q.id === qid);
+      renderTaskList(q); renderDoneList();
+    }
+    function deleteTask(qid, taskId) {
+      saveTasks(qid, loadTasks(qid).filter(t => t.id !== taskId));
+      renderTaskList(QUADRANTS.find(q => q.id === qid)); renderDoneList();
+    }
+    function toggleDone(qid, taskId, isDone, cbEl) {
+      const tasks = loadTasks(qid);
+      const t = tasks.find(t => t.id === taskId);
+      if (t) t.done = isDone;
+      saveTasks(qid, tasks);
+
+      if (isDone) {
+        // 直接拿 checkbox 的父 li 做動畫
+        const li = cbEl.closest('li');
+        if (li) {
+          // Step 1: 顯示刪除線
+          li.classList.add('done');
+          // Step 2: 淡出
+          setTimeout(() => {
+            li.style.transition = 'opacity 0.3s, max-height 0.3s';
+            li.style.overflow = 'hidden';
+            li.style.maxHeight = li.offsetHeight + 'px';
+            requestAnimationFrame(() => {
+              li.style.opacity = '0';
+              li.style.maxHeight = '0';
+              li.style.padding = '0';
+            });
+            // Step 3: 移除並更新已完成清單
+            setTimeout(() => {
+              li.remove();
+              renderDoneList();
+            }, 320);
+          }, 550);
+        }
+      } else {
+        renderTaskList(QUADRANTS.find(q => q.id === qid));
+        renderDoneList();
+      }
+    }
+
+    function clearDone(e) {
+      e.preventDefault();
+      e.stopPropagation();
+
+      // 若沒有已完成項目就不顯示
+      const total = QUADRANTS.reduce((n, q) => n + loadTasks(q.id).filter(t => t.done).length, 0);
+      if (total === 0) return;
+
+      // 建立確認浮層
+      const overlay = document.createElement('div');
+      overlay.className = 'clear-confirm-overlay';
+      overlay.innerHTML = `
+        <div class="clear-confirm-box">
+          <p>確定要清除所有<br>已完成的項目嗎？</p>
+          <div class="clear-confirm-actions">
+            <button class="btn-cancel">取消</button>
+            <button class="btn-ok">清除</button>
+          </div>
+        </div>`;
+
+      overlay.querySelector('.btn-cancel').addEventListener('click', () => overlay.remove());
+      overlay.querySelector('.btn-ok').addEventListener('click', () => {
+        overlay.remove();
+        QUADRANTS.forEach(q => {
+          saveTasks(q.id, loadTasks(q.id).filter(t => !t.done));
+          renderTaskList(q);
+        });
+        renderDoneList();
+      });
+
+      document.body.appendChild(overlay);
+    }
+
+    function initApp() {
+      const grid = document.getElementById('main-grid');
+      QUADRANTS.forEach(q => {
+        const card = document.createElement('div');
+        card.className = 'quadrant-card';
+        card.style.cssText = `--q-accent:${q.accent};--q-light:${q.light};--q-mid:${q.mid};--q-dark:${q.dark};--q-chip:${q.chip};border-top-color:${q.accent};`;
+
+        /* 標題列（含浮動 ＋ 按鈕） */
+        const hdr = document.createElement('div');
+        hdr.className = 'card-header';
+
+        const iconEl = document.createElement('div');
+        iconEl.className = 'card-icon';
+        iconEl.textContent = q.icon;
+
+        const titlesEl = document.createElement('div');
+        titlesEl.className = 'card-titles';
+        titlesEl.innerHTML = `<div class="card-label">${q.label}</div><div class="card-name">${q.name}</div>`;
+
+        const tagEl = document.createElement('span');
+        tagEl.className = 'card-tag';
+        tagEl.textContent = q.tag;
+
+        /* ＋ 按鈕 */
+        const btnFloat = document.createElement('button');
+        btnFloat.className = 'btn-add-float';
+        btnFloat.title = '新增任務';
+        btnFloat.innerHTML = '+';
+
+        hdr.appendChild(iconEl);
+        hdr.appendChild(titlesEl);
+        hdr.appendChild(tagEl);
+        hdr.appendChild(btnFloat);
+
+        /* Callout */
+        const callout = document.createElement('div');
+        callout.className = 'card-callout';
+        callout.innerHTML = `<span class="callout-icon">💭</span><div class="callout-text"><span class="callout-think">${q.reflect}</span><span class="callout-example">範例：${q.example}</span></div>`;
+
+        /* 任務清單 */
+        const ul = document.createElement('ul');
+        ul.className = 'task-list';
+        ul.id = 'list-' + q.id;
+
+        /* 點 ＋：在清單頂端插入一列可編輯行 */
+        btnFloat.addEventListener('click', () => {
+          // 若已有編輯列則不重複
+          if (ul.querySelector('.task-item-editing')) return;
+          const editLi = document.createElement('li');
+          editLi.className = 'task-item-editing';
+          // 樣式需套用象限 CSS 變數
+          editLi.style.cssText = `--q-light:${q.light};--q-mid:${q.mid};`;
+
+          const cbPlaceholder = document.createElement('span');
+          cbPlaceholder.className = 'cb-placeholder';
+
+          const inp = document.createElement('input');
+          inp.type = 'text';
+          inp.placeholder = '輸入後按送出…';
+          inp.maxLength = 100;
+          inp.setAttribute('enterkeyhint', 'done');
+          inp.setAttribute('inputmode', 'text');
+
+          const confirm = () => {
+            const val = inp.value.trim();
+            editLi.remove();
+            if (val) { addTask(q.id, val); }
+          };
+          inp.addEventListener('keydown', e => {
+            if (e.key === 'Enter')  { confirm(); }
+            if (e.key === 'Escape') { editLi.remove(); }
+          });
+          inp.addEventListener('blur', () => {
+            // 短暫延遲，避免與 Enter 事件衝突
+            setTimeout(() => { if (editLi.parentNode) editLi.remove(); }, 150);
+          });
+
+          editLi.appendChild(cbPlaceholder);
+          editLi.appendChild(inp);
+          ul.prepend(editLi);
+          setTimeout(() => inp.focus(), 30);
+        });
+
+        card.appendChild(hdr);
+        card.appendChild(callout);
+        card.appendChild(ul);
+
+        grid.appendChild(card);
+        renderTaskList(q);
+      });
+      renderDoneList();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // 更新日期，每分鐘檢查一次（跨零點自動切換）
+      function updateDate() {
+        const now = new Date();
+        const weekDays = ['日', '一', '二', '三', '四', '五', '六'];
+        const y = now.getFullYear();
+        const m = now.getMonth() + 1;
+        const d = now.getDate();
+        const w = weekDays[now.getDay()];
+        document.getElementById('header-date').textContent =
+          `${y} / ${String(m).padStart(2,'0')} / ${String(d).padStart(2,'0')}　週${w}`;
+      }
+      updateDate();
+      setInterval(updateDate, 60000);
+
+      initApp();
+    });
+  </script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
