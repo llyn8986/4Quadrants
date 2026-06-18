@@ -124,12 +124,12 @@
       flex-shrink: 0;
     }
 
-    /* ── Grid ── */
+    /* ── Grid：手機也強制 2x2 ── */
     main {
-      padding: 14px 12px 0;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+      padding: 10px 8px 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
       max-width: 860px;
       margin: 0 auto;
     }
@@ -456,9 +456,26 @@
 
     /* ── RWD ── */
     @media (min-width: 640px) {
-      main { display: grid; grid-template-columns: 1fr 1fr; padding: 16px 16px 0; }
+      main { padding: 16px 16px 0; gap: 12px; }
       .done-section { padding: 0 16px; margin-top: 16px; }
       .global-tip { padding: 0 16px; }
+    }
+
+    /* 手機兩欄時縮小字體與間距避免文字溢出 */
+    @media (max-width: 639px) {
+      .card-label    { font-size: 0.52rem; }
+      .card-name     { font-size: 0.78rem; }
+      .card-tag      { font-size: 0.5rem; padding: 2px 5px; }
+      .card-header   { padding: 8px 8px 8px 10px; gap: 6px; }
+      .card-icon     { width: 24px; height: 24px; font-size: 0.75rem; }
+      .btn-add-float { width: 24px; height: 24px; font-size: 1rem; }
+      .callout-text  { font-size: 0.62rem; }
+      .card-callout  { margin: 6px 8px 0; padding: 5px 7px; gap: 5px; }
+      .task-text     { font-size: 0.75rem; }
+      .task-item     { padding: 6px 8px; gap: 6px; }
+      .task-checkbox { width: 14px; height: 14px; }
+      .task-checkbox:checked::after { top: 0px; left: 3px; width: 4px; height: 7px; }
+      .input-row, .task-item-editing { padding: 6px 8px; }
     }
   </style>
 
